@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12345a">
+<title>巴沙大坝安全晨播</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#edf2f7;color:#263445;font-family:Arial,"Microsoft YaHei",sans-serif}
+header{background:#12345a;color:white;text-align:center;padding:22px 14px}
+header h1{font-size:21px;margin:0 0 8px}
+header p{margin:5px;font-size:13px;color:#d8e7f5}
+.clock{font-size:14px;line-height:2}
+main{max-width:600px;margin:auto;padding:12px}
+.card{background:white;padding:15px;margin-bottom:12px;border-radius:10px}
+h2{font-size:17px;color:#174b79;margin:0 0 12px}
+label{font-size:14px;display:block;margin:10px 0 5px}
+input,textarea{width:100%;padding:11px;border:1px solid #ccd5df;border-radius:7px;font-size:15px;background:white}
+textarea{min-height:75px;resize:vertical}
+button{border:0;border-radius:7px;padding:12px 16px;font-size:15px;cursor:pointer}
+.primary{background:#1765a5;color:white;width:100%;margin-top:12px}
+.play{background:#23834b;color:white;flex:1}
+.stop{background:#e8edf2;color:#333;flex:1}
+.actions{display:flex;gap:10px;margin-top:12px}
+#result{white-space:pre-wrap;line-height:1.8;font-size:15px;background:#f3f7fb;padding:13px;border-radius:7px}
+.tip{font-size:12px;color:#788596;line-height:1.6}
+footer{text-align:center;color:#788596;font-size:12px;padding:18px}
+</style>
+</head>
+<body>
+<header>
+<h1>🏗️ 山西进源 · 巴沙大坝</h1>
+<p>供料线安装工程</p>
+<h1>每日安全晨间播报</h1>
+<div class="clock">
+<div>🇵🇰 巴基斯坦时间：<span id="pk"></span></div>
+<div>🇨🇳 北京时间：<span id="cn"></span></div>
+</div>
+</header>
+
+<main>
+<div class="card">
+<h2>☀️ 今日天气及施工环境</h2>
+<label>天气情况</label>
+<input id="weather" placeholder="例如：晴，阴天，有风">
+<label>气温</label>
+<input id="temp" placeholder="例如：-2℃～8℃">
+<label>风速及现场情况</label>
+<input id="wind" placeholder="例如：西风，风力3级">
+</div>
+
+<div class="card">
+<h2>🏗️ 今日施工安排</h2>
+<textarea id="work" placeholder="填写今天的主要施工任务，不必逐条填写班组"></textarea>
+</div>
+
+<div class="card">
+<h2>🎙️ 晨间安全播报</h2>
+<button class="primary" onclick="makeText()">生成今日播报</button>
+<div id="result" style="margin-top:13px">填写天气和施工安排后，点击生成今日播报。</div>
+<div class="actions">
+<button class="play" onclick="speak()">▶ 语音播报</button>
+<button class="stop" onclick="stopSpeak()">■ 停止</button>
+</div>
+<p class="tip">首次打开页面时，浏览器可能限制自动播放声音。点击语音播报即可收听。</p>
+</div>
+</main>
+
+<footer>
+编辑制作：胡洪军<br>
+山西进源 · 巴沙大坝供料线安装工程
+</footer>
+
+<script>
+function clocks(){
+const now=new Date();
+function show(offset){
+const d=new Date(now.getTime()+now.getTimezoneOffset()*60000+offset*3600000);
+return d.toLocaleString('zh-CN',{hour12:false});
+}
+document.getElementById('pk').textContent=show(5);
+document.getElementById('cn').textContent=show(8);
+}
+clocks();
+setInterval(clocks,1000);
+
+let scriptText='';
+
+function makeText(){
+const weather=document.getElementById('weather').value.trim()||'天气情况请以现场实际为准';
+const temp=document.getElementById('temp').value.trim()||'气温情况请注意观察';
+const wind=document.getElementById('wind').value.trim()||'注意现场风力变化';
+const work=document.getElementById('work').value.trim()||'按现场施工计划组织作业';
+
+let risks='重点关注高处坠落、物体打击、起重伤害和机械伤害。';
+if(/吊装|起重|立柱|桁架|套架/.test(work))
+risks='重点关注吊装作业风险。检查吊具、钢丝绳及连接部位，确认指挥信号统一，吊物下方严禁站人。';
+if(/焊|气割|切割|打磨/.test(work))
+risks+='焊接、气割和打磨作业注意检查设备、气瓶及防护用品，清理周边易燃物，落实防火措施。';
+if(/高处|平台|安装/.test(work))
+risks+='高处作业检查临边防护，正确系挂安全带，工具和材料防止坠落。';
+
+scriptText=
+'各位工友，早上好。现在是巴沙大坝供料线安装现场每日安全提醒。'+
+'今天天气'+weather+'，气温'+temp+'，'+wind+'。'+
+'请大家根据天气及时增减衣物，做好防寒、防风和防滑，身体不适及时报告。'+
+'今天主要施工安排：'+work+'。'+
+'今天的重点安全要求：'+risks+
+'作业前检查设备和安全防护设施，严禁违章指挥、违章作业。发现隐患立即停止作业并报告。'+
+'安全第一，平安施工。祝大家工作顺利！';
+
+document.getElementById('result').textContent=scriptText;
+}
+
+function speak(){
+if(!scriptText){makeText();}
+if(!('speechSynthesis' in window)){
+alert('当前浏览器不支持语音播报，请更换浏览器。');return;
+}
+speechSynthesis.cancel();
+const msg=new SpeechSynthesisUtterance(scriptText);
+msg.lang='zh-CN';
+msg.rate=0.9;
+msg.pitch=1;
+speechSynthesis.speak(msg);
+}
+function stopSpeak(){
+if('speechSynthesis' in window)speechSynthesis.cancel();
+}
+</script>
+</body>
+</html>
